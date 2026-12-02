@@ -6,12 +6,6 @@ COPY --from=ghcr.io/astral-sh/uv:0.4.25 /uv /uvx /bin/
 
 WORKDIR /app
 
-# Build tools for packages that compile C/C++ extensions (e.g. greenlet)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    g++ \
-    && rm -rf /var/lib/apt/lists/*
-
 # Copy dependency files
 COPY pyproject.toml uv.lock ./
 

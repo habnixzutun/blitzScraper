@@ -1,3 +1,3 @@
-from src.repositories.measurement_repository import MeasurementRepository
+from src.repositories.blitz_repository import BlitzRepository
 
-__all__ = ["MeasurementRepository"]
+__all__ = ["BlitzRepository"]
