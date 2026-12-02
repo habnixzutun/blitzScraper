@@ -1,10 +1,12 @@
-#!/usr/bin/python
-import os
-import websocket
-import rel
-from dotenv import load_dotenv
-from database_helper import *
 import json
+import os
+
+import rel
+import websocket
+from dotenv import load_dotenv
+
+from src.database_helper import DBHelper
+
 
 def on_message(ws, message):
     print(decode(message))
@@ -63,9 +65,10 @@ def decode(s: str) -> str:
 
 
 def main():
+    print("Connecting...")
 
     # websocket.enableTrace(True)
-    ws = websocket.WebSocketApp("wss://ws7.blitzortung.org/",
+    ws = websocket.WebSocketApp("wss://ws1.blitzortung.org/",
                                 on_open=on_open,
                                 on_message=on_message,
                                 on_error=on_error,
@@ -78,6 +81,7 @@ def main():
 
 
 if __name__ == '__main__':
+    print("Loading environment variables...")
     load_dotenv()
     pw = os.getenv("PASSWD")
     usr = os.getenv("USR")

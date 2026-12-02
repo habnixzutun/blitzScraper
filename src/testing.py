@@ -1,6 +1,8 @@
-from dotenv import load_dotenv
-from database_helper import DBHelper
 import os
+
+from dotenv import load_dotenv
+
+from src.database_helper import DBHelper
 
 load_dotenv()
 pw = os.getenv("PASSWD")

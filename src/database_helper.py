@@ -1,5 +1,14 @@
-from sqlalchemy import create_engine, Column, Integer, Float, BigInteger, ForeignKey, text, inspect
-from sqlalchemy.orm import declarative_base, relationship, sessionmaker, joinedload
+from sqlalchemy import (
+    BigInteger,
+    Column,
+    Float,
+    ForeignKey,
+    Integer,
+    create_engine,
+    inspect,
+    text,
+)
+from sqlalchemy.orm import declarative_base, joinedload, relationship, sessionmaker
 
 # Basisklasse für unsere ORM-Modelle
 Base = declarative_base()

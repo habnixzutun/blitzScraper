@@ -1,0 +1,19 @@
+[project]
+name = "blitzscraper"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pip-system-certs>=5.3",
+    "psycopg2-binary>=2.9.13",
+    "python-dotenv>=1.2.4",
+    "rel>=0.4.9.27",
+    "sqlalchemy>=2.1.9",
+    "websocket-client>=1.9.2",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]

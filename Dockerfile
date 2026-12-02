@@ -1,19 +1,47 @@
-# Dockerfile
+# Dockerfile - Optimized version
+FROM python:3.12-slim as builder
 
-# Verwende ein schlankes Python 3.9 Image als Basis
-FROM python:3.11-slim
+# Pin uv version for reproducible builds
+COPY --from=ghcr.io/astral-sh/uv:0.4.25 /uv /uvx /bin/
 
-# Setze das Arbeitsverzeichnis im Container
 WORKDIR /app
 
-# Kopiere die requirements.txt-Datei
-COPY requirements.txt .
+# Build tools for packages that compile C/C++ extensions (e.g. greenlet)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
 
-# Installiere die Python-Abhängigkeiten
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy dependency files
+COPY pyproject.toml uv.lock ./
 
-# Kopiere alle restlichen Dateien deines Projekts in das Arbeitsverzeichnis
-COPY . .
+# Install dependencies without installing the project itself
+RUN uv sync --no-dev --no-install-project --python 3.12
 
-# Definiere den Befehl, der beim Start des Containers ausgeführt wird
-CMD ["python3", "websocket_receiver.py"]
+# Copy source code
+COPY src ./src
+
+# Final stage - minimal runtime image
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Copy uv from builder
+COPY --from=ghcr.io/astral-sh/uv:0.4.25 /uv /uvx /bin/
+
+# Copy only the virtual environment from builder
+COPY --from=builder /app/.venv /app/.venv
+
+# Copy source code
+COPY --from=builder /app/src /app/src
+
+# Disable Python output buffering so we see logs
+ENV PYTHONUNBUFFERED=1
+
+# Create non-root user
+RUN adduser --disabled-password --gecos "" appuser && \
+    chown -R appuser:appuser /app
+USER appuser
+
+# Start the websocket receiver as module
+CMD ["/app/.venv/bin/python", "-m", "src.websocket_receiver"]
